@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golpea al Topo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #game-wrapper {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        /* Pantalla de Inicio */
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        #start-screen.hidden {
+            display: none;
+        }
+
+        .start-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .start-content p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .selector-group {
+            margin-bottom: 30px;
+        }
+
+        .selector-group label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .difficulty-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .difficulty-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .difficulty-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .difficulty-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .difficulty-name {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .difficulty-desc {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.3em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            width: 100%;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Pantalla del Juego */
+        #game-screen {
+            display: none;
+        }
+
+        #game-screen.show {
+            display: block;
+        }
+
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .info-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.8em;
+            color: #666;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        #score, #timer, #level, #misses {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        #timer {
+            color: #e74c3c;
+        }
+
+        #level {
+            color: #f39c12;
+        }
+
+        #misses {
+            color: #e74c3c;
+        }
+
+        #game-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .mole-box {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            border: 3px solid #999;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            transition: all 0.1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mole-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .mole-box.active {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            border-color: #654321;
+            animation: molePop 0.3s ease-out;
+            box-shadow: 0 5px 20px rgba(139, 69, 19, 0.5);
+        }
+
+        .mole-box.active::before {
+            content: '🐭';
+            animation: moleWiggle 0.6s ease-in-out;
+        }
+
+        .mole-box.miss {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            animation: missFlash 0.4s ease-out;
+        }
+
+        .mole-box.hit {
+            animation: hitFlash 0.3s ease-out;
+        }
+
+        @keyframes molePop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes moleWiggle {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes hitFlash {
+            0% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes missFlash {
+            0% { background: #ff6b6b; }
+            100% { background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%); }
+        }
+
+        /* Pantalla de Transición de Nivel */
+        #level-transition-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #level-transition-screen.show {
+            display: flex;
+        }
+
+        .transition-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.4s ease-out;
+            max-width: 400px;
+        }
+
+        .transition-content h2 {
+            font-size: 2.5em;
+            color: #f39c12;
+            margin-bottom: 20px;
+        }
+
+        .transition-content p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .transition-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .transition-stat {
+            text-align: center;
+        }
+
+        .transition-stat-label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .transition-stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .transition-score {
+            color: #667eea;
+        }
+
+        .transition-misses {
+            color: #e74c3c;
+        }
+
+        .transition-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .transition-btn {
+            padding: 15px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .transition-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .transition-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .transition-btn.repeat {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .transition-btn.next {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+
+        .transition-btn.end {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .next-level-info {
+            font-size: 0.95em;
+            color: #f39c12;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #fff8e1;
+            border-radius: 10px;
+        }
+
+        /* Pantalla de Game Over */
+        #game-over-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #game-over-screen.show {
+            display: flex;
+        }
+
+        .game-over-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.4s ease-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .game-over-content h2 {
+            font-size: 2.5em;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            width: 100%;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .restart-btn:active {
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            #game-wrapper {
+                padding: 20px;
+            }
+
+            .mole-box {
+                font-size: 2.5em;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .transition-content {
+                padding: 30px;
+            }
+
+            .info-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-wrapper">
+        <h1>🐭 Golpea al Topo 🐭</h1>
+
+        <!-- PANTALLA DE INICIO -->
+        <div id="start-screen">
+            <div class="start-content">
+                <h2>¡Bienvenido!</h2>
+                <p>Configura tu juego</p>
+
+                <div class="selector-group">
+                    <label>Duración por nivel:</label>
+                    <div class="options">
+                        <button class="option-btn time-btn" data-time="30">30 seg</button>
+                        <button class="option-btn time-btn" data-time="60">1 min</button>
+                        <button class="option-btn time-btn" data-time="120">2 min</button>
+                        <button class="option-btn time-btn" data-time="180">3 min</button>
+                        <button class="option-btn time-btn" data-time="240">4 min</button>
+                        <button class="option-btn time-btn selected" data-time="300">5 min</button>
+                    </div>
+                </div>
+
+                <div class="selector-group">
+                    <label>Nivel Inicial:</label>
+                    <div class="difficulty-options">
+                        <button class="difficulty-btn selected" data-difficulty="1">
+                            <div class="difficulty-name">🟢 Nivel 1: Fácil</div>
+                            <div class="difficulty-desc">Topo lento → Nivel 2 → Nivel 3</div>
+                        </button>
+                        <button class="difficulty-btn" data-difficulty="2">
+                            <div class="difficulty-name">🟡 Nivel 2: Medio</div>
+                            <div class="difficulty-desc">Topo rápido  → Nivel 3</div>
+                        </button>
+                        <button class="difficulty-btn" data-difficulty="3">
+                            <div class="difficulty-name">🔴 Nivel 3: Difícil</div>
+                            <div class="difficulty-desc">Topo muy rápido </div>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="start-btn" onclick="startGame()">INICIAR JUEGO</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA DEL JUEGO -->
+        <div id="game-screen">
+            <div class="info-panel">
+                <div class="info-item">
+                    <div class="info-label">Puntuación</div>
+                    <div id="score">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Nivel</div>
+                    <div id="level">1</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Tiempo</div>
+                    <div id="timer">300</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Errores</div>
+                    <div id="misses">0</div>
+                </div>
+            </div>
+
+            <div id="game-container">
+                <div class="mole-box" data-index="0"></div>
+                <div class="mole-box" data-index="1"></div>
+                <div class="mole-box" data-index="2"></div>
+                <div class="mole-box" data-index="3"></div>
+                <div class="mole-box" data-index="4"></div>
+                <div class="mole-box" data-index="5"></div>
+                <div class="mole-box" data-index="6"></div>
+                <div class="mole-box" data-index="7"></div>
+                <div class="mole-box" data-index="8"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE TRANSICIÓN DE NIVEL -->
+    <div id="level-transition-screen">
+        <div class="transition-content">
+            <h2>¡Nivel Completado!</h2>
+            <p id="transition-message">Preparándose para el siguiente nivel...</p>
+            
+            <div class="transition-stats">
+                <div class="transition-stat">
+                    <div class="transition-stat-label">Puntuación</div>
+                    <div class="transition-stat-value transition-score" id="transition-score">0</div>
+                </div>
+                <div class="transition-stat">
+                    <div class="transition-stat-label">Errores</div>
+                    <div class="transition-stat-value transition-misses" id="transition-misses">0</div>
+                </div>
+            </div>
+
+            <div id="next-level-info" class="next-level-info"></div>
+            <div class="transition-buttons">
+                <button class="transition-btn repeat" onclick="repeatLevel()">🔄 Repetir Nivel</button>
+                <button class="transition-btn next" id="next-btn" onclick="nextLevel()">➡️ Siguiente Nivel</button>
+                <button class="transition-btn end" onclick="endGameFromLevel()">⛔ Terminar Juego</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE GAME OVER -->
+    <div id="game-over-screen">
+        <div class="game-over-content">
+            <h2>¡Juego Terminado!</h2>
+            <p style="margin-bottom: 15px; color: #666; font-size: 1.1em;">Puntuación Final</p>
+            <div class="final-score" id="final-score">0</div>
+            <button class="restart-btn" onclick="backToMenu()">Reiniciar</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de dificultades
+        const difficultyConfig = {
+            1: {
+                name: 'Fácil',
+                moleInterval: 900,
+                description: 'Topo lento'
+            },
+            2: {
+                name: 'Medio',
+                moleInterval: 600,
+                description: 'Topo rápido'
+            },
+            3: {
+                name: 'Difícil',
+                moleInterval: 300,
+                description: 'Topo muy rápido'
+            }
+        };
+
+        // Variables Globales
+        let score = 0;
+        let misses = 0;
+        let timeRemaining = 300;
+        let selectedTime = 300;
+        let selectedDifficulty = 1;
+        let currentLevel = 1;
+        let currentMolePosition = null;
+        let gameActive = false;
+        let moleIntervalId = null;
+        let timerIntervalId = null;
+
+        // Elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const levelTransitionScreen = document.getElementById('level-transition-screen');
+        const scoreDisplay = document.getElementById('score');
+        const missesDisplay = document.getElementById('misses');
+        const timerDisplay = document.getElementById('timer');
+        const levelDisplay = document.getElementById('level');
+        const gameContainer = document.getElementById('game-container');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const moleBoxes = document.querySelectorAll('.mole-box');
+        const timeBtns = document.querySelectorAll('.time-btn');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextLevelInfo = document.getElementById('next-level-info');
+
+        // Función para reproducir sonidos
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(frequency, duration, type = 'hit') {
+            try {
+                const now = audioContext.currentTime;
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+
+                osc.frequency.value = frequency;
+                osc.type = 'sine';
+
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {
+                console.log('Audio no disponible');
+            }
+        }
+
+        function playSoundHit() {
+            playSound(800, 0.1, 'hit');
+        }
+
+        function playSoundMiss() {
+            playSound(300, 0.15, 'miss');
+        }
+
+        function playSoundGameOver() {
+            const now = audioContext.currentTime;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(100, now + 0.5);
+
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+            osc.start(now);
+            osc.stop(now + 0.5);
+        }
+
+        function playSoundLevelUp() {
+            const now = audioContext.currentTime;
+            playSound(400, 0.1);
+            setTimeout(() => playSound(600, 0.1), 120);
+            setTimeout(() => playSound(800, 0.2), 240);
+        }
+
+        // Eventos para seleccionar tiempo
+        timeBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                timeBtns.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedTime = parseInt(this.getAttribute('data-time'));
+            });
+        });
+
+        // Eventos para seleccionar dificultad
+        difficultyBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                difficultyBtns.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedDifficulty = parseInt(this.getAttribute('data-difficulty'));
+            });
+        });
+
+        // Función para generar topo en posición aleatoria
+        function generarTopo() {
+            if (currentMolePosition !== null) {
+                const oldBox = document.querySelector(`[data-index="${currentMolePosition}"]`);
+                oldBox.classList.remove('active');
+            }
+
+            currentMolePosition = Math.floor(Math.random() * 9);
+            const newBox = document.querySelector(`[data-index="${currentMolePosition}"]`);
+            newBox.classList.add('active');
+        }
+
+        // Función para manejar clics en los cuadros
+        function handleClick(boxIndex) {
+            if (!gameActive) return;
+
+            if (boxIndex === currentMolePosition) {
+                let points = boxIndex === 4 ? 5 : 2;
+                score += points;
+                scoreDisplay.textContent = score;
+
+                playSoundHit();
+
+                const box = document.querySelector(`[data-index="${boxIndex}"]`);
+                box.classList.add('hit');
+                setTimeout(() => box.classList.remove('hit'), 300);
+
+                generarTopo();
+            } else {
+                misses++;
+                missesDisplay.textContent = misses;
+                playSoundMiss();
+                const box = document.querySelector(`[data-index="${boxIndex}"]`);
+                box.classList.add('miss');
+                setTimeout(() => box.classList.remove('miss'), 400);
+            }
+        }
+
+        // Función para actualizar el temporizador
+        function updateTimer() {
+            timeRemaining--;
+            timerDisplay.textContent = timeRemaining;
+
+            if (timeRemaining <= 0) {
+                endLevel();
+            }
+        }
+
+        // Función para terminar un nivel
+        function endLevel() {
+            gameActive = false;
+            clearInterval(moleIntervalId);
+            clearInterval(timerIntervalId);
+
+            if (currentMolePosition !== null) {
+                const box = document.querySelector(`[data-index="${currentMolePosition}"]`);
+                box.classList.remove('active');
+            }
+
+            // Mostrar pantalla de transición
+            showLevelTransition();
+        }
+
+        // Función para mostrar transición de nivel
+        function showLevelTransition() {
+            playSoundLevelUp();
+
+            const transitionScore = document.getElementById('transition-score');
+            const transitionMisses = document.getElementById('transition-misses');
+            transitionScore.textContent = score;
+            transitionMisses.textContent = misses;
+
+            gameScreen.classList.remove('show');
+            levelTransitionScreen.classList.add('show');
+
+            // Mostrar u ocultar botón de siguiente nivel
+            if (currentLevel === 3) {
+                nextBtn.style.display = 'none';
+                nextLevelInfo.innerHTML = '<strong>⚠️ Ya completaste el Nivel 3 (Máximo)</strong>';
+            } else {
+                nextBtn.style.display = 'block';
+                const nextDifficulty = difficultyConfig[currentLevel + 1];
+                nextLevelInfo.innerHTML = `<strong>Siguiente: ${nextDifficulty.name}</strong> - Velocidad: ${nextDifficulty.moleInterval}ms`;
+            }
+        }
+
+        // Función para repetir el nivel actual
+        function repeatLevel() {
+            misses = 0;
+            levelTransitionScreen.classList.remove('show');
+            startLevel();
+        }
+
+        // Función para pasar al siguiente nivel
+        function nextLevel() {
+            if (currentLevel < 3) {
+                currentLevel++;
+                misses = 0;
+                levelTransitionScreen.classList.remove('show');
+                startLevel();
+            }
+        }
+
+        // Función para terminar el juego desde la pantalla de transición
+        function endGameFromLevel() {
+            levelTransitionScreen.classList.remove('show');
+            endGame();
+        }
+
+        // Función para iniciar un nivel
+        function startLevel() {
+            timeRemaining = selectedTime;
+            currentMolePosition = null;
+            gameActive = true;
+
+            levelDisplay.textContent = currentLevel;
+            timerDisplay.textContent = timeRemaining;
+            missesDisplay.textContent = misses;
+
+            gameScreen.classList.add('show');
+
+            moleBoxes.forEach(box => box.classList.remove('active'));
+
+            generarTopo();
+
+            const moleInterval = difficultyConfig[currentLevel].moleInterval;
+
+            clearInterval(moleIntervalId);
+            moleIntervalId = setInterval(generarTopo, moleInterval);
+
+            clearInterval(timerIntervalId);
+            timerIntervalId = setInterval(updateTimer, 1000);
+        }
+
+        // Función para terminar el juego completamente
+        function endGame() {
+            playSoundGameOver();
+
+            finalScoreDisplay.textContent = score;
+            gameScreen.classList.remove('show');
+            gameOverScreen.classList.add('show');
+        }
+
+        // Función para iniciar el juego
+        function startGame() {
+            score = 0;
+            misses = 0;
+            currentLevel = selectedDifficulty;
+            scoreDisplay.textContent = score;
+            missesDisplay.textContent = misses;
+
+            startScreen.classList.add('hidden');
+            startLevel();
+        }
+
+        // Función para volver al menú
+        function backToMenu() {
+            gameScreen.classList.remove('show');
+            levelTransitionScreen.classList.remove('show');
+            gameOverScreen.classList.remove('show');
+
+            startScreen.classList.remove('hidden');
+
+            clearInterval(moleIntervalId);
+            clearInterval(timerIntervalId);
+            gameActive = false;
+        }
+
+        // Event Listeners para los cuadros
+        moleBoxes.forEach(box => {
+            box.addEventListener('click', function() {
+                const index = parseInt(this.getAttribute('data-index'));
+                handleClick(index);
+            });
+        });
+    </script>
+</body>
+</html>
